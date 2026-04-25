@@ -222,15 +222,28 @@ def get_manifest(platform_id: int, video_asset_id: str, user_id: int):
     Phase B: The Delivery Endpoint.
     Dynamically generate an HLS .m3u8 playlist using the 48-bit composite payload.
     """
-    # For this demo, we'll still pull chunks from the global A/B folders.
-    # In a real app, it would be: STATIC_DIR / 'assets' / video_asset_id / 'chunks'
-    a_files = sorted(glob.glob(str(CHUNKS_A_DIR / "*.ts")))
-    b_files = sorted(glob.glob(str(CHUNKS_B_DIR / "*.ts")))
+    # 1. Try to find asset-specific folders (created by process_vod.py)
+    asset_a_dir = STATIC_DIR / "chunks" / video_asset_id / "A"
+    asset_b_dir = STATIC_DIR / "chunks" / video_asset_id / "B"
+
+    a_files = sorted(glob.glob(str(asset_a_dir / "*.ts")))
+    b_files = sorted(glob.glob(str(asset_b_dir / "*.ts")))
+
+    if not a_files or not b_files:
+        # 2. Fallback to global demo folders (if the specific asset folder doesn't exist)
+        a_files = sorted(glob.glob(str(CHUNKS_A_DIR / "*.ts")))
+        b_files = sorted(glob.glob(str(CHUNKS_B_DIR / "*.ts")))
+        
+        url_prefix_a = "/static/chunks/A"
+        url_prefix_b = "/static/chunks/B"
+    else:
+        url_prefix_a = f"/static/chunks/{video_asset_id}/A"
+        url_prefix_b = f"/static/chunks/{video_asset_id}/B"
 
     if not a_files or not b_files:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No video segments found. Place matching .ts files in backend/static/chunks/A/ and backend/static/chunks/B/"
+            detail=f"No video segments found for asset '{video_asset_id}'. Use process_vod.bat to chunk your video first."
         )
 
     total_segments = min(len(a_files), len(b_files))
@@ -253,11 +266,11 @@ def get_manifest(platform_id: int, video_asset_id: str, user_id: int):
         if bit == 0:
             filename = os.path.basename(a_files[i])
             playlist_lines.append(f"#EXTINF:{SEGMENT_DURATION:.6f},")
-            playlist_lines.append(f"/static/chunks/A/{filename}")
+            playlist_lines.append(f"{url_prefix_a}/{filename}")
         else:
             filename = os.path.basename(b_files[i])
             playlist_lines.append(f"#EXTINF:{SEGMENT_DURATION:.6f},")
-            playlist_lines.append(f"/static/chunks/B/{filename}")
+            playlist_lines.append(f"{url_prefix_b}/{filename}")
 
     playlist_lines.append("#EXT-X-ENDLIST")
     manifest_content = "\n".join(playlist_lines) + "\n"
