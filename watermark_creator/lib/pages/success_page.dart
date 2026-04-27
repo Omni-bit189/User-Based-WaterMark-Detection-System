@@ -63,9 +63,9 @@ class _SuccessPageState extends State<SuccessPage>
 
   String get _manifestUrl {
     if (_activeStream == 'live') {
-      return '$kBackendBaseUrl/api/v1/live_stream?platform_id=1&user_id=${widget.userId}';
+      return '$kBackendBaseUrl/api/v1/live_stream?platform_id=1&user_id=${widget.uniqueId}';
     }
-    return '$kBackendBaseUrl/api/v1/stream?platform_id=1&video_asset_id=demo_leak&user_id=${widget.userId}';
+    return '$kBackendBaseUrl/stream/demo_leak/youtube/${widget.uniqueId}/manifest.m3u8';
   }
 
   @override

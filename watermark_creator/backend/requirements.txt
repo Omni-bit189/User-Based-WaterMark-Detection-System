@@ -4,6 +4,7 @@ psycopg2-binary==2.9.9
 pydantic==2.6.4
 aiofiles==23.2.1
 
+python-dotenv==1.0.1
 # For live_proxy.py to capture YouTube Live streams
 streamlink>=6.7.0
 

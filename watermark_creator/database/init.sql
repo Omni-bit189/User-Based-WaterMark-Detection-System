@@ -15,8 +15,8 @@ GRANT ALL PRIVILEGES ON TABLE users TO mainuser;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO mainuser;
 
 -- Insert a default user for testing the login functionality.
--- Username: mainuser, Password: helloworld
+-- Username: mainuser, Password: helloworld (hashed below)
 -- unique_id is first 12 chars of SHA-256 hex of the password
 INSERT INTO users (username, password, unique_id) 
-VALUES ('mainuser', 'helloworld', '34e7da10dbfb')
+VALUES ('mainuser', '936a185caaa266bb9cbe981e9e05cb78cd732b0b3280eb944412bb6f8f8f07af', '936a185caaa2')
 ON CONFLICT (username) DO NOTHING;
